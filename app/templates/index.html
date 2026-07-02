@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Image Difference Detector</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 1000px; margin: 30px auto; padding: 0 20px; color: #222; }
+    h1 { color: #2c3e50; }
+    form { background: #f7f7f9; padding: 20px; border-radius: 10px; border: 1px solid #e0e0e0; }
+    label { display: block; margin-top: 12px; font-weight: bold; }
+    input[type=file], input[type=number] { margin-top: 4px; }
+    button { margin-top: 18px; background: #2c7be5; color: white; border: none; padding: 10px 22px; border-radius: 6px; cursor: pointer; font-size: 15px; }
+    button:hover { background: #1a5fc4; }
+    .error { color: #c0392b; font-weight: bold; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+    .grid img { width: 100%; border-radius: 8px; border: 1px solid #ddd; }
+    .card { background: #fff; border: 1px solid #eee; border-radius: 8px; padding: 12px; }
+    .stats-box { background: #f0f6ff; border-radius: 8px; padding: 16px; margin-top: 20px; }
+    pre { white-space: pre-wrap; background: #fafafa; padding: 14px; border-radius: 8px; border: 1px solid #eee; }
+    .metrics { display: flex; gap: 20px; flex-wrap: wrap; }
+    .metric { background: white; border-radius: 8px; padding: 10px 16px; border: 1px solid #ddd; }
+    .metric b { display: block; font-size: 20px; color: #2c7be5; }
+</style>
+</head>
+<body>
+    <h1>🔍 AI-Based Image Difference Detection</h1>
+    <p>Upload a Reference image and a Comparison image to detect differences, view the heatmap, and get an automatic summary.</p>
+
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+    <form method="POST" enctype="multipart/form-data">
+        <label>Reference Image (A)</label>
+        <input type="file" name="image_a" accept="image/*" required>
+
+        <label>Comparison Image (B)</label>
+        <input type="file" name="image_b" accept="image/*" required>
+
+        <label>Difference Threshold (0.01 - 0.9)</label>
+        <input type="number" name="threshold" step="0.01" min="0.01" max="0.9" value="0.15">
+
+        <label>Minimum Region Area (px)</label>
+        <input type="number" name="min_area" step="10" min="10" value="40">
+
+        <button type="submit">🚀 Run Detection</button>
+    </form>
+
+    {% if result %}
+    <div class="stats-box">
+        <h2>📊 Statistics</h2>
+        <div class="metrics">
+            <div class="metric"><b>{{ (stats.similarity_score * 100) | round(2) }}%</b>Similarity</div>
+            <div class="metric"><b>{{ stats.num_changed_regions }}</b>Changed Regions</div>
+            <div class="metric"><b>{{ stats.percent_image_changed }}%</b>Area Changed</div>
+            <div class="metric"><b>{{ stats.total_changed_area_px }}</b>Changed Pixels</div>
+        </div>
+    </div>
+
+    <h2>📝 Summary</h2>
+    <pre>{{ summary }}</pre>
+
+    <h2>🖼️ Visual Outputs</h2>
+    <div class="grid">
+        <div class="card"><p>Reference (A)</p><img src="{{ images.image_a }}"></div>
+        <div class="card"><p>Comparison (B)</p><img src="{{ images.image_b }}"></div>
+        <div class="card"><p>Difference Mask</p><img src="{{ images.mask }}"></div>
+        <div class="card"><p>Heatmap Overlay</p><img src="{{ images.heatmap }}"></div>
+        <div class="card"><p>Annotated (Bounding Boxes)</p><img src="{{ images.annotated }}"></div>
+    </div>
+    {% endif %}
+</body>
+</html>
